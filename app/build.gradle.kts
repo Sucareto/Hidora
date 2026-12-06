@@ -5,9 +5,13 @@ plugins {
 
 val appId = "app.sucareto.hidora"
 
-val releaseSigning = listOf("KEYSTORE_PATH", "KEYSTORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD")
+val releaseSigningEnv = listOf("KEYSTORE_PATH", "KEYSTORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD")
     .associateWith { System.getenv(it)?.takeIf(String::isNotBlank) }
-    .takeIf { env -> env.values.all { it != null } }
+val releaseSigning = releaseSigningEnv.takeIf { env -> env.values.all { it != null } }
+if (releaseSigning == null && releaseSigningEnv.values.any { it != null }) {
+    val missing = releaseSigningEnv.filterValues { it == null }.keys.joinToString()
+    throw GradleException("Release signing is incomplete, missing or blank: $missing")
+}
 
 android {
     namespace = appId

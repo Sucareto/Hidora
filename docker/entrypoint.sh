@@ -57,6 +57,37 @@ new_key() {
     -keyalg RSA -keysize 2048 -validity 10950 -dname "$4" >/dev/null 2>&1 || fail "Could not create $1"
 }
 
+check_key() {
+  keytool -list -keystore "$KEYSTORE_PATH" -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS" \
+    >/dev/null 2>&1 ||
+    fail "Cannot read alias '$KEY_ALIAS' from $KEYSTORE_PATH: wrong keystore password, unknown alias, or not a valid keystore."
+  keytool -certreq -keystore "$KEYSTORE_PATH" -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS" \
+    -keypass:env KEY_PASSWORD >/dev/null 2>&1 ||
+    fail "Cannot use the private key '$KEY_ALIAS' in $KEYSTORE_PATH: wrong key password, or the entry has no private key."
+}
+
+key_digest() {
+  keytool -list -v -keystore "$KEYSTORE_PATH" -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS" 2>/dev/null |
+    sed -n 's/^[[:space:]]*SHA256:[[:space:]]*//p' | head -n 1 | tr -d ':' | tr 'A-F' 'a-f'
+}
+
+verify_apk() {
+  apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -n 1)
+  if [ -z "$apksigner" ]; then
+    echo "apksigner not found in $ANDROID_HOME/build-tools." >&2
+    return 1
+  fi
+  if ! certs=$("$apksigner" verify --print-certs "$1" 2>/dev/null); then
+    echo "Signature verification failed for $1." >&2
+    return 1
+  fi
+  actual=$(printf '%s\n' "$certs" | sed -n 's/^.*certificate SHA-256 digest: //p' | sort -u)
+  if [ -z "$actual" ] || [ "$actual" != "$2" ]; then
+    echo "$1 is not signed with key '$KEY_ALIAS' (expected $2, got ${actual:-none})." >&2
+    return 1
+  fi
+}
+
 [ -n "${APP_NAME:-}" ] || fail "APP_NAME is not set (see compose.yaml)."
 APP_SLUG=$(printf '%s' "$APP_NAME" | tr 'A-Z' 'a-z')
 
@@ -105,6 +136,8 @@ if [ -n "$keystore" ]; then
     KEY_PASSWORD=$(read_secret KEY_PASSWORD "Key password (empty = same as keystore)")
     KEY_PASSWORD=${KEY_PASSWORD:-$KEYSTORE_PASSWORD}
   fi
+  [ -n "$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d '[:space:]')" ] || fail "The keystore password is empty."
+  [ -n "$(printf '%s' "$KEY_PASSWORD" | tr -d '[:space:]')" ] || fail "The key password is empty."
   KEYSTORE_PATH=$keystore
   KEY_ALIAS=$alias
   step "Release will be signed with key '$alias'"
@@ -120,6 +153,9 @@ else
   step "Release will be signed with the test key"
 fi
 export KEYSTORE_PATH KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD
+check_key
+expected_digest=$(key_digest)
+[ -n "$expected_digest" ] || fail "Cannot read the certificate of '$KEY_ALIAS'."
 
 step "Copying sources"
 rsync -a --exclude=.git --filter=':- .gitignore' /src/ /build/
@@ -134,6 +170,17 @@ rm -f /output/*.apk /output/mapping.txt /output/lint-results-release.txt /output
 step "Building: $tasks"
 status=0
 sh ./gradlew $tasks || status=$?
+release_apk=app/build/outputs/apk/release/app-release.apk
+if [ -f "$release_apk" ]; then
+  if ! verify_apk "$release_apk" "$expected_digest"; then
+    rm -f app/build/outputs/apk/release/*.apk
+    status=1
+  fi
+elif [ $status = 0 ]; then
+  echo "The release APK was not signed: $release_apk is missing." >&2
+  rm -f app/build/outputs/apk/release/*.apk
+  status=1
+fi
 
 step "Copying outputs to output/"
 for apk in app/build/outputs/apk/debug/*.apk app/build/outputs/apk/release/*.apk; do
