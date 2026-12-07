@@ -7,12 +7,14 @@ import app.sucareto.hidora.core.profile.UsbIdAllocator
 import app.sucareto.hidora.core.profile.UsbIdentity
 import app.sucareto.hidora.core.profile.UsbIdentitySettings
 import app.sucareto.hidora.profile.gamepad.GamepadProfile
+import app.sucareto.hidora.profile.io4.Io4Profile
 import app.sucareto.hidora.profile.keyboardmouse.KeyboardMouseProfile
 
 object ProfileRegistry {
     val profiles: List<GadgetProfile> = listOf(
         KeyboardMouseProfile,
-        GamepadProfile
+        GamepadProfile,
+        Io4Profile
     )
 
     private val defaultIds = UsbIdAllocator.allocate(profiles.flatMap { p -> p.usbIdentities.map { p.id to it } })

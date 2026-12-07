@@ -6,6 +6,7 @@
 
     <string name="device_row_keyboard_mouse">Keyboard &amp; Mouse</string>
     <string name="device_row_gamepad">Gamepad</string>
+    <string name="device_row_io4">IO4 board</string>
 
     <string name="action_enter">Enter</string>
 
@@ -114,4 +115,23 @@
     <string name="settings_identity_active">%1$s (in use)</string>
     <string name="usb_identity_ffs_note">Windows picks the driver from the USB descriptors, not the VID/PID. After changing the VID/PID, Windows sets it up as a new device</string>
     <string name="settings_manufacturer">Manufacturer</string>
+    <string name="usb_identity_io4_note">Games only accept the board when the VID and manufacturer are the values they expect. The defaults are placeholders; fill in the values yourself</string>
+    <string name="io4_player">%1$dP</string>
+    <string name="io4_test" translatable="false">TEST</string>
+    <string name="io4_service" translatable="false">SERVICE</string>
+    <string name="io4_status">Board status %1$s</string>
+    <string name="io4_coins">Coins: %1$d</string>
+    <string name="io4_side" translatable="false">SIDE</string>
+    <string name="io4_game_maimai" translatable="false">maimai</string>
+    <string name="io4_game_chunithm" translatable="false">CHUNITHM</string>
+    <string name="io4_game_ongeki" translatable="false">O.N.G.E.K.I.</string>
+    <string name="settings_io4_game">Game</string>
+    <string name="settings_io4_game_summary">Changes the layout and button mapping. The USB device stays the same</string>
+    <string name="settings_io4_players">Players shown</string>
+    <string name="settings_io4_players_both">Both</string>
+    <string name="settings_io4_lever">Lever</string>
+    <string name="settings_io4_lever_absolute">Absolute</string>
+    <string name="settings_io4_lever_relative">Relative</string>
+    <string name="settings_io4_lever_summary">Absolute: the lever jumps to your finger. Relative: drag to move it from where it is</string>
+    <string name="io4_chunithm_note">AIR: each IR beam triggers on its own while a finger covers it; slide up or down across them. The slider is not part of the IO4 board</string>
 </resources>

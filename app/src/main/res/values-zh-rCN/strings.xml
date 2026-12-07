@@ -6,6 +6,7 @@
 
     <string name="device_row_keyboard_mouse">键鼠</string>
     <string name="device_row_gamepad">手柄</string>
+    <string name="device_row_io4">IO4 控制板</string>
 
     <string name="action_enter">进入</string>
 
@@ -113,4 +114,17 @@
     <string name="settings_identity_active">%1$s（当前使用）</string>
     <string name="usb_identity_ffs_note">Windows 根据 USB 描述符加载驱动，与 VID/PID 无关。改了 VID/PID 后，Windows 会当作新设备重新识别</string>
     <string name="settings_manufacturer">厂商名称</string>
+    <string name="usb_identity_io4_note">游戏只认 VID 与厂商名称符合要求的控制板。默认值只是占位，需要自行填写</string>
+    <string name="io4_player">%1$dP</string>
+    <string name="io4_status">板状态 %1$s</string>
+    <string name="io4_coins">投币：%1$d</string>
+    <string name="settings_io4_game">游戏</string>
+    <string name="settings_io4_game_summary">切换界面与按键映射，USB 设备不变</string>
+    <string name="settings_io4_players">显示的玩家</string>
+    <string name="settings_io4_players_both">两者</string>
+    <string name="settings_io4_lever">摇杆</string>
+    <string name="settings_io4_lever_absolute">绝对位置</string>
+    <string name="settings_io4_lever_relative">相对拖动</string>
+    <string name="settings_io4_lever_summary">绝对位置：摇杆跳到手指处。相对拖动：从当前位置拖着移动</string>
+    <string name="io4_chunithm_note">AIR：手指挡住哪道红外光束就触发哪道，上下滑过即可。滑条不在 IO4 控制板上</string>
 </resources>
