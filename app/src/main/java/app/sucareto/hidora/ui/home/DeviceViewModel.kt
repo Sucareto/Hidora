@@ -331,8 +331,11 @@ class DeviceViewModel(application: Application) : AndroidViewModel(application) 
             val spec = profile.spec(getApplication())
             val state = gadgetClient.queryState()
             val reusable = state.success && state.activeGadget == profile.gadgetName && state.isBound && !spec.usesFfs
-            val started = if (reusable) {
-                openActiveDevice(profile, spec, gadgetClient.openHid(profile.gadgetName)).also {
+            val opened = if (reusable) gadgetClient.openHid(profile.gadgetName) else null
+            val stale = opened != null && opened.success && opened.hidHandles.keys != spec.functions.map { it.name }.toSet()
+            if (stale) opened.io?.let { remote -> opened.hidHandles.values.forEach(remote::close) }
+            val started = if (opened != null && !stale) {
+                openActiveDevice(profile, spec, opened).also {
                     if (!it) _statusEvents.trySend(DeviceStatus.OpenError)
                 }
             } else {

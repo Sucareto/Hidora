@@ -39,6 +39,8 @@
     <string name="settings_stop_on_leave_summary">关闭时设备在后台保持连接</string>
     <string name="settings_km_start_page">默认界面</string>
     <string name="settings_key_haptics">按键振动</string>
+    <string name="settings_keyboard_mode">键盘类型</string>
+    <string name="settings_keyboard_mode_summary">NKRO：同时按多少个键都可以。Boot：最多同时 6 个键，BIOS/UEFI 里也能用</string>
     <string name="settings_section_usb">USB 设备</string>
     <string name="settings_device_name">设备名称</string>
     <string name="settings_vendor_id">厂商 ID（VID）</string>

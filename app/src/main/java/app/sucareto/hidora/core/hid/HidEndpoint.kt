@@ -76,6 +76,8 @@ class HidEndpoints(private val endpoints: Map<String, HidEndpoint>) {
     operator fun get(functionName: String): HidEndpoint =
         requireNotNull(endpoints[functionName]) { "no endpoint for function $functionName" }
 
+    operator fun contains(functionName: String): Boolean = functionName in endpoints
+
     fun closeAll() = endpoints.values.forEach { it.close() }
 
     companion object {

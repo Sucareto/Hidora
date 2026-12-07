@@ -25,18 +25,24 @@ object KeyboardMouseProfile : GadgetProfile {
     override val hasSettings = true
     override val usbIdentities = listOf(IDENTITY)
 
+    fun keyboardFunction(mode: KeyboardMode): String = when (mode) {
+        KeyboardMode.NKRO -> FUNCTION_KEYBOARD_NKRO
+        KeyboardMode.BOOT -> FUNCTION_KEYBOARD_BOOT
+    }
+
     override fun spec(context: Context): GadgetSpec {
-        val boot = HidFunctionSpec(FUNCTION_KEYBOARD_BOOT, protocol = 1, subclass = 1,
-            reportLength = KeyboardMouseDescriptors.BOOT_REPORT_LENGTH,
-            reportDescriptor = KeyboardMouseDescriptors.KEYBOARD_BOOT)
-        val nkro = HidFunctionSpec(FUNCTION_KEYBOARD_NKRO, protocol = 0, subclass = 0,
-            reportLength = KeyboardMouseDescriptors.NKRO_REPORT_LENGTH, reportDescriptor = KeyboardMouseDescriptors.KEYBOARD_NKRO)
+        val keyboard = when (KeyboardMouseSettings.get(context).keyboardMode) {
+            KeyboardMode.NKRO -> HidFunctionSpec(FUNCTION_KEYBOARD_NKRO, protocol = 0, subclass = 0,
+                reportLength = KeyboardMouseDescriptors.NKRO_REPORT_LENGTH, reportDescriptor = KeyboardMouseDescriptors.KEYBOARD_NKRO)
+            KeyboardMode.BOOT -> HidFunctionSpec(FUNCTION_KEYBOARD_BOOT, protocol = 1, subclass = 1,
+                reportLength = KeyboardMouseDescriptors.BOOT_REPORT_LENGTH, reportDescriptor = KeyboardMouseDescriptors.KEYBOARD_BOOT)
+        }
         val mouse = HidFunctionSpec(FUNCTION_MOUSE, protocol = 2, subclass = 1,
             reportLength = KeyboardMouseDescriptors.MOUSE_REPORT_LENGTH, reportDescriptor = KeyboardMouseDescriptors.MOUSE)
         return GadgetSpec(
             name = gadgetName,
             usb = usbIdentity(context, IDENTITY).deviceInfo(),
-            functions = listOf(boot, nkro, mouse)
+            functions = listOf(keyboard, mouse)
         )
     }
 

@@ -4,8 +4,8 @@ import app.sucareto.hidora.core.hid.HidEndpoints
 
 class KeyboardMouseOutput(endpoints: HidEndpoints) {
     private val lock = Any()
-    private val keyboardBoot = endpoints[KeyboardMouseProfile.FUNCTION_KEYBOARD_BOOT]
-    private val keyboardNkro = endpoints[KeyboardMouseProfile.FUNCTION_KEYBOARD_NKRO]
+    private val mode = if (KeyboardMouseProfile.FUNCTION_KEYBOARD_NKRO in endpoints) KeyboardMode.NKRO else KeyboardMode.BOOT
+    private val keyboard = endpoints[KeyboardMouseProfile.keyboardFunction(mode)]
     private val mouse = endpoints[KeyboardMouseProfile.FUNCTION_MOUSE]
     private var mouseButtonsBits = 0
     private var keyModifier = 0
@@ -17,10 +17,7 @@ class KeyboardMouseOutput(endpoints: HidEndpoints) {
         keyModifier = modifier
         keyCodes = pressedKeyCodes
         val result = writeKeys()
-        if (result.isFailure && pressedKeyCodes.isNotEmpty()) {
-            keyboardBoot.write(KeyboardReporter.buildRelease())
-            keyboardNkro.write(KeyboardReporter.buildNkroReport(0, emptySet()))
-        }
+        if (result.isFailure && pressedKeyCodes.isNotEmpty()) keyboard.write(keyReport(0, emptySet()))
         result
     }
 
@@ -43,9 +40,9 @@ class KeyboardMouseOutput(endpoints: HidEndpoints) {
         keys.and(buttons)
     }
 
-    fun readLedReport(buffer: ByteArray): Result<Int> = keyboardBoot.read(buffer)
+    fun readLedReport(buffer: ByteArray): Result<Int> = keyboard.read(buffer)
 
-    fun awaitLedReport(timeoutMs: Int): Result<Boolean> = keyboardBoot.awaitReadable(timeoutMs)
+    fun awaitLedReport(timeoutMs: Int): Result<Boolean> = keyboard.awaitReadable(timeoutMs)
 
     fun releaseAll(): Result<Unit> = synchronized(lock) {
         keyModifier = 0
@@ -54,10 +51,12 @@ class KeyboardMouseOutput(endpoints: HidEndpoints) {
         writeKeys().and(writeMouseButtons())
     }
 
-    private fun writeKeys(): Result<Unit> {
-        val boot = keyboardBoot.write(KeyboardReporter.buildReport(keyModifier, keyCodes.toList()))
-        val nkro = keyboardNkro.write(KeyboardReporter.buildNkroReport(keyModifier, keyCodes))
-        return boot.and(nkro).also { keysStale = it.isFailure }
+    private fun writeKeys(): Result<Unit> =
+        keyboard.write(keyReport(keyModifier, keyCodes)).also { keysStale = it.isFailure }
+
+    private fun keyReport(modifier: Int, pressedKeyCodes: Set<Int>): ByteArray = when (mode) {
+        KeyboardMode.NKRO -> KeyboardReporter.buildNkroReport(modifier, pressedKeyCodes)
+        KeyboardMode.BOOT -> KeyboardReporter.buildBootReport(modifier, pressedKeyCodes)
     }
 
     private fun writeMouseButtons(): Result<Unit> =

@@ -40,6 +40,8 @@
     <string name="settings_stop_on_leave_summary">When off, the device stays connected in the background</string>
     <string name="settings_km_start_page">Default view</string>
     <string name="settings_key_haptics">Haptic feedback on keys</string>
+    <string name="settings_keyboard_mode">Keyboard type</string>
+    <string name="settings_keyboard_mode_summary">NKRO: any number of keys at once. Boot: up to 6 keys at once, also works in BIOS/UEFI</string>
     <string name="settings_section_usb">USB device</string>
     <string name="settings_device_name">Device name</string>
     <string name="settings_vendor_id">Vendor ID (VID)</string>

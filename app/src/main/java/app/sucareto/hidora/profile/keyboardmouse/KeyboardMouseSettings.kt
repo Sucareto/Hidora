@@ -10,11 +10,14 @@ import app.sucareto.hidora.ui.settings.SwitchSetting
 
 enum class StartPage { KEYBOARD, MOUSE }
 
+enum class KeyboardMode { NKRO, BOOT }
+
 class KeyboardMouseSettings private constructor(context: Context) : PrefsStore(context, "keyboard_mouse_settings") {
     var startPage by enum("start_page", StartPage.KEYBOARD)
     var keyHaptics by boolean("key_haptics", true)
     var mouseSpeed by enum("mouse_speed", MouseSpeed.DEFAULT)
     var buttonsOnLeft by boolean("buttons_on_left", true)
+    var keyboardMode by enum("keyboard_mode", KeyboardMode.NKRO)
 
     companion object {
         @Volatile private var instance: KeyboardMouseSettings? = null
@@ -53,5 +56,12 @@ fun KeyboardMouseSettingsContent(settings: KeyboardMouseSettings) {
         title = stringResource(R.string.settings_key_haptics),
         checked = settings.keyHaptics,
         onCheckedChange = { settings.keyHaptics = it }
+    )
+    ChoiceSetting(
+        title = stringResource(R.string.settings_keyboard_mode),
+        options = listOf(KeyboardMode.NKRO to "NKRO", KeyboardMode.BOOT to "Boot"),
+        selected = settings.keyboardMode,
+        onSelect = { settings.keyboardMode = it },
+        summary = stringResource(R.string.settings_keyboard_mode_summary)
     )
 }
