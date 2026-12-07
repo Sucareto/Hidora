@@ -57,7 +57,10 @@ fun AdvancedSettingsScreen(isDevicePresent: (GadgetProfile) -> Boolean, onBack: 
                     )
                 }
                 entry.defaults.noteRes?.let { SettingsNote(stringResource(it)) }
-                TextSetting(stringResource(R.string.settings_device_name), entry.product, UsbIdentity.PRODUCT_MAX_BYTES) { entry.product = it }
+                TextSetting(stringResource(R.string.settings_device_name), entry.product, UsbIdentity.STRING_MAX_BYTES) { entry.product = it }
+                if (entry.defaults.customManufacturer) {
+                    TextSetting(stringResource(R.string.settings_manufacturer), entry.manufacturer, UsbIdentity.STRING_MAX_BYTES) { entry.manufacturer = it }
+                }
                 HexSetting(stringResource(R.string.settings_vendor_id), entry.vendorId, { entry.vendorId = it })
                 HexSetting(stringResource(R.string.settings_product_id), entry.productId, { entry.productId = it })
                 if ((idCounts[entry.vendorId to entry.productId] ?: 0) > 1) {
@@ -72,7 +75,7 @@ fun AdvancedSettingsScreen(isDevicePresent: (GadgetProfile) -> Boolean, onBack: 
 @Composable
 fun ProfileSettingsScreen(profile: GadgetProfile, deviceExists: Boolean, onBack: () -> Unit) {
     SettingsScaffold(title = stringResource(R.string.settings_profile_title, stringResource(profile.titleRes)), onBack = onBack) {
-        if (deviceExists) SettingsNote(stringResource(R.string.settings_rebuild_hint), warning = true)
+        if (deviceExists && profile.settingsAffectUsb) SettingsNote(stringResource(R.string.settings_rebuild_hint), warning = true)
         profile.Settings()
     }
 }

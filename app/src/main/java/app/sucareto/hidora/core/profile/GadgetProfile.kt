@@ -19,6 +19,8 @@ interface GadgetProfile {
 
     val hasSettings: Boolean get() = false
 
+    val settingsAffectUsb: Boolean get() = true
+
     val usbIdentities: List<UsbIdentity> get() = emptyList()
 
     fun activeIdentity(context: Context): UsbIdentity? = usbIdentities.singleOrNull()

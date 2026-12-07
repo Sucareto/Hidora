@@ -12,10 +12,12 @@ class UsbIdentity(
     val product: String,
     @StringRes val titleRes: Int? = null,
     @StringRes val noteRes: Int? = null,
-    val fixedId: UsbId? = null
+    val fixedId: UsbId? = null,
+    val customManufacturer: Boolean = false,
+    val manufacturer: String = UsbDeviceInfo.MANUFACTURER
 ) {
     companion object {
-        const val PRODUCT_MAX_BYTES = 126
+        const val STRING_MAX_BYTES = 126
     }
 }
 
@@ -42,6 +44,7 @@ object UsbIdAllocator {
 class UsbIdentitySettings private constructor(context: Context) : PrefsStore(context, "usb_identity") {
     inner class Entry(private val prefix: String, val defaults: UsbIdentity, val defaultId: UsbId) {
         var product by string("$prefix.product", defaults.product)
+        var manufacturer by string("$prefix.manufacturer", defaults.manufacturer)
         var vendorId by int("$prefix.vendor_id", defaultId.vendorId)
         var productId by int("$prefix.product_id", defaultId.productId)
 
@@ -49,13 +52,15 @@ class UsbIdentitySettings private constructor(context: Context) : PrefsStore(con
             get() = vendorId == UsbDeviceInfo.PID_CODES_VENDOR_ID && productId in UsbDeviceInfo.PID_CODES_TEST_PRODUCT_IDS
 
         val isCustom: Boolean
-            get() = product != defaults.product || UsbId(vendorId, productId) != defaultId
+            get() = product != defaults.product || UsbId(vendorId, productId) != defaultId ||
+                (defaults.customManufacturer && manufacturer != defaults.manufacturer)
 
         fun reset() {
             product = defaults.product
+            manufacturer = defaults.manufacturer
             vendorId = defaultId.vendorId
             productId = defaultId.productId
-            remove("$prefix.product", "$prefix.vendor_id", "$prefix.product_id")
+            remove("$prefix.product", "$prefix.manufacturer", "$prefix.vendor_id", "$prefix.product_id")
         }
 
         fun deviceInfo(
@@ -68,6 +73,7 @@ class UsbIdentitySettings private constructor(context: Context) : PrefsStore(con
             idVendor = vendorId,
             idProduct = productId,
             product = product,
+            manufacturer = if (defaults.customManufacturer) manufacturer else defaults.manufacturer,
             serialNumber = serialNumber,
             bcdDevice = bcdDevice,
             deviceClass = deviceClass,

@@ -112,4 +112,5 @@
     <string name="usb_identity_xusb">Xbox 360 兼容模式</string>
     <string name="settings_identity_active">%1$s（当前使用）</string>
     <string name="usb_identity_ffs_note">Windows 根据 USB 描述符加载驱动，与 VID/PID 无关。改了 VID/PID 后，Windows 会当作新设备重新识别</string>
+    <string name="settings_manufacturer">厂商名称</string>
 </resources>
