@@ -29,6 +29,7 @@ class GadgetClient(private val context: Context, private val onDisconnected: () 
 
     @Volatile private var connection = CompletableDeferred<IGadgetService>()
     @Volatile private var bound = false
+    @Volatile private var released = false
 
     private val serviceConnection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName, binder: IBinder) {
@@ -37,17 +38,19 @@ class GadgetClient(private val context: Context, private val onDisconnected: () 
 
         override fun onServiceDisconnected(name: ComponentName) {
             reset()
-            onDisconnected()
+            if (!released) onDisconnected()
         }
     }
 
     fun bind() {
         if (bound) return
         bound = true
+        released = false
         RootService.bind(Intent(context, GadgetService::class.java), serviceConnection)
     }
 
     fun unbind() {
+        released = true
         RootService.unbind(serviceConnection)
         reset()
     }

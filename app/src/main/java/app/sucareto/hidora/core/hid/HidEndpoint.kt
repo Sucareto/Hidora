@@ -61,7 +61,7 @@ class HidEndpoint private constructor(
     }
 
     private fun Throwable.isExpected(vararg errnos: Int) =
-        (this as? ErrnoException)?.errno?.let { it == OsConstants.ENOTCONN || it in errnos } == true
+        (this as? ErrnoException)?.errno?.let { it == OsConstants.ENOTCONN || it == OsConstants.EBADF || it in errnos } == true
 
     companion object {
         private const val TAG = "HidEndpoint"
