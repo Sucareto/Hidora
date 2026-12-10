@@ -139,7 +139,7 @@ object GadgetOperations {
         if (!SLOT_PATH.isDirectory()) return
         val devicePaths = slotDevicePaths().values
         children(SLOT_PATH / "os_desc").filter { it.isSymbolicLink() }.forEach { it.deleteIfExists() }
-        runCatching { (SLOT_PATH / "os_desc/use").writeText("0") }
+        val _ = runCatching { (SLOT_PATH / "os_desc/use").writeText("0") }
         for (config in children(SLOT_PATH / "configs")) {
             children(config).filter { it.isSymbolicLink() }.forEach { it.deleteIfExists() }
             children(config / "strings").forEach { it.deleteIfExists() }

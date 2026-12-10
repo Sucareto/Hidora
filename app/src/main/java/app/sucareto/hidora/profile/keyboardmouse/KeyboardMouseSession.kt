@@ -74,7 +74,7 @@ class KeyboardMouseSession(
                 leds = buffer[0].toInt() and 0xFF
                 continue
             }
-            output.awaitLedReport(LED_POLL_TIMEOUT_MS).getOrElse { return }
+            if (output.awaitLedReport(LED_POLL_TIMEOUT_MS).isFailure) return
         }
     }
 

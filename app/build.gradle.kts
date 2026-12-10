@@ -15,7 +15,10 @@ if (releaseSigning == null && releaseSigningEnv.values.any { it != null }) {
 
 android {
     namespace = appId
-    compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdk {
+        val (major, minor) = libs.versions.compileSdk.get().split(".").map(String::toInt)
+        version = release(major) { minorApiLevel = minor }
+    }
     buildToolsVersion = libs.versions.buildTools.get()
 
     defaultConfig {

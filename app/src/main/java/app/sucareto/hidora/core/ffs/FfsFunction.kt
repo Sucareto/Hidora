@@ -130,7 +130,7 @@ class FfsFunction private constructor(
     fun close() {
         closed = true
         io.close(ep0)
-        runCatching { eventThread.join(JOIN_TIMEOUT_MS) }
+        val _ = runCatching { eventThread.join(JOIN_TIMEOUT_MS) }
         endpoints.forEach { it.close() }
     }
 

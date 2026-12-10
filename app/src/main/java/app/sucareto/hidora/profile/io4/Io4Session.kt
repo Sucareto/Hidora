@@ -114,7 +114,7 @@ class Io4Session(private val output: Io4Output, private val settings: Io4Setting
                 handleCommand(buffer, n)
                 continue
             }
-            output.awaitReadable(READ_POLL_TIMEOUT_MS).getOrElse { return }
+            if (output.awaitReadable(READ_POLL_TIMEOUT_MS).isFailure) return
         }
     }
 

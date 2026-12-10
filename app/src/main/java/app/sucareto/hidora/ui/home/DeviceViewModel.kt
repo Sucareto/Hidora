@@ -82,7 +82,9 @@ class DeviceViewModel(application: Application) : AndroidViewModel(application) 
     private suspend fun ensureRoot(): Boolean = rootMutex.withLock {
         if (rootAccessState == RootAccess.GRANTED) return@withLock true
         val granted = withContext(Dispatchers.IO) {
-            Shell.getCachedShell()?.takeIf { !it.isRoot }?.let { runCatching { it.close() } }
+            Shell.getCachedShell()?.takeIf { !it.isRoot }?.let { shell ->
+                val _ = runCatching { shell.close() }
+            }
             Shell.getShell().isRoot
         }
         AppLog.i(TAG) { "root granted=$granted" }
