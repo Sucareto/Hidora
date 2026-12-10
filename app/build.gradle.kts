@@ -57,6 +57,12 @@ android {
         aidl = true
     }
 
+    packaging {
+        resources {
+            excludes += "org/bouncycastle/x509/*.properties"
+        }
+    }
+
     dependenciesInfo {
         includeInApk = false
         includeInBundle = false
@@ -80,4 +86,5 @@ dependencies {
     implementation(libs.coroutines.android)
     implementation(libs.libsu.core)
     implementation(libs.libsu.service)
+    implementation(libs.bouncycastle.prov)
 }
