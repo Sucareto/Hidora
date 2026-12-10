@@ -3,6 +3,7 @@ package app.sucareto.hidora.core.profile
 import android.content.Context
 import androidx.annotation.StringRes
 import app.sucareto.hidora.core.gadget.UsbDeviceInfo
+import java.security.SecureRandom
 import java.util.concurrent.ConcurrentHashMap
 
 data class UsbId(val vendorId: Int, val productId: Int)
@@ -48,6 +49,12 @@ class UsbIdentitySettings private constructor(context: Context) : PrefsStore(con
         var vendorId by int("$prefix.vendor_id", defaultId.vendorId)
         var productId by int("$prefix.product_id", defaultId.productId)
 
+        val serialNumber: String by lazy {
+            synchronized(this@UsbIdentitySettings) {
+                rawString("$prefix.serial") ?: newSerialNumber().also { putRawString("$prefix.serial", it) }
+            }
+        }
+
         val isTestId: Boolean
             get() = vendorId == UsbDeviceInfo.PID_CODES_VENDOR_ID && productId in UsbDeviceInfo.PID_CODES_TEST_PRODUCT_IDS
 
@@ -64,7 +71,7 @@ class UsbIdentitySettings private constructor(context: Context) : PrefsStore(con
         }
 
         fun deviceInfo(
-            serialNumber: String = "",
+            serialNumber: String = this.serialNumber,
             bcdDevice: Int = UsbDeviceInfo.DEFAULT_BCD_DEVICE,
             deviceClass: Int = 0,
             deviceSubClass: Int = 0,
@@ -88,7 +95,12 @@ class UsbIdentitySettings private constructor(context: Context) : PrefsStore(con
         entries.computeIfAbsent("${profile.id}.${identity.key}") { Entry(it, identity, defaultId) }
 
     companion object {
+        private const val SERIAL_NUMBER_BYTES = 8
+
         @Volatile private var instance: UsbIdentitySettings? = null
+
+        private fun newSerialNumber(): String =
+            ByteArray(SERIAL_NUMBER_BYTES).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02X".format(it) }
 
         fun get(context: Context): UsbIdentitySettings =
             instance ?: synchronized(this) { instance ?: UsbIdentitySettings(context).also { instance = it } }

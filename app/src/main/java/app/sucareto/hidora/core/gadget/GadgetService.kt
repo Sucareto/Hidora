@@ -31,6 +31,18 @@ class GadgetService : RootService() {
             reply.putBoolean(GadgetReply.KEY_SYSTEM_UDC_RESTORED, GadgetOperations.restoreSystemUdc())
         }
 
+        override fun reconnect(name: String): Bundle = control("reconnect") { reply ->
+            val gadget = checkedName(name)
+            GadgetOperations.deactivate(gadget)
+            Thread.sleep(RECONNECT_GAP_MS)
+            try {
+                putHandles(reply, GadgetOperations.activate(gadget))
+            } catch (e: Exception) {
+                GadgetOperations.restoreSystemUdc()
+                throw e
+            }
+        }
+
         override fun remove(name: String): Bundle = control("remove") {
             val gadget = checkedName(name)
             GadgetOperations.deactivate(gadget)
@@ -94,5 +106,6 @@ class GadgetService : RootService() {
 
     private companion object {
         const val TAG = "GadgetService"
+        const val RECONNECT_GAP_MS = 500L
     }
 }

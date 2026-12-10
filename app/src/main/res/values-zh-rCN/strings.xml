@@ -29,6 +29,7 @@
     <string name="fn_label_mouse">鼠标</string>
 
     <string name="action_stop">停用</string>
+    <string name="action_reconnect">重新连接</string>
     <string name="state_running">运行中</string>
     <string name="state_idle">未运行</string>
     <string name="state_stopped_leftover">已停止</string>

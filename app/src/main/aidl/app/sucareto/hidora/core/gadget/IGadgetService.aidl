@@ -4,6 +4,7 @@ interface IGadgetService {
     Bundle rebuild(in Bundle spec);
     Bundle activate(String name);
     Bundle deactivate(String name);
+    Bundle reconnect(String name);
     Bundle remove(String name);
     Bundle queryState();
     Bundle openHid(String name);

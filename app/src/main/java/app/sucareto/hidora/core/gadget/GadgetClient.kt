@@ -68,6 +68,8 @@ class GadgetClient(private val context: Context, private val onDisconnected: () 
 
     suspend fun deactivate(gadgetName: String): GadgetResult = call { it.deactivate(gadgetName) }
 
+    suspend fun reconnect(gadgetName: String): GadgetResult = call { it.reconnect(gadgetName) }
+
     suspend fun delete(gadgetName: String): GadgetResult = call { it.remove(gadgetName) }
 
     suspend fun queryState(): GadgetResult = call { it.queryState() }

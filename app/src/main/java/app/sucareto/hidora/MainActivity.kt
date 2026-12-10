@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,6 +24,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import app.sucareto.hidora.core.profile.LocalDeviceReconnect
 import app.sucareto.hidora.profile.ProfileRegistry
 import app.sucareto.hidora.ui.home.DeviceSelectScreen
 import app.sucareto.hidora.ui.home.DeviceSelectUiState
@@ -70,10 +72,14 @@ class MainActivity : ComponentActivity() {
                         LaunchedEffect(device) { if (device == null && screen == Screen.Device) showScreen(Screen.Home) }
                         when (val current = screen) {
                             Screen.Device -> if (device != null) {
-                                device.session.Content(onLeave = {
-                                    showScreen(Screen.Home)
-                                    deviceViewModel.onLeaveDevice()
-                                })
+                                CompositionLocalProvider(
+                                    LocalDeviceReconnect provides if (device.preview) null else deviceViewModel::reconnect
+                                ) {
+                                    device.session.Content(onLeave = {
+                                        showScreen(Screen.Home)
+                                        deviceViewModel.onLeaveDevice()
+                                    })
+                                }
                             }
                             is Screen.ProfileSettings -> ProfileRegistry.byId(current.profileId)?.let { profile ->
                                 ProfileSettingsScreen(
@@ -107,6 +113,7 @@ class MainActivity : ComponentActivity() {
                                 onOpenAppSettings = { showScreen(Screen.AppSettings) }
                             )
                         }
+                        device?.session?.Overlay()
                         SnackbarHost(snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
                     }
                 }

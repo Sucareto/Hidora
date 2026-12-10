@@ -7,7 +7,8 @@ import app.sucareto.hidora.core.gadget.GadgetReply
 
 internal enum class GadgetAction(@StringRes val labelRes: Int) {
     START(R.string.action_enter),
-    STOP(R.string.action_stop)
+    STOP(R.string.action_stop),
+    RECONNECT(R.string.action_reconnect)
 }
 
 internal sealed interface DeviceStatus {

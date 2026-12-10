@@ -30,6 +30,7 @@
     <string name="fn_label_ctrl_alt_del" translatable="false">C-A-Del</string>
 
     <string name="action_stop">Stop</string>
+    <string name="action_reconnect">Reconnect</string>
     <string name="state_running">Running</string>
     <string name="state_idle">Not running</string>
     <string name="state_stopped_leftover">Stopped</string>

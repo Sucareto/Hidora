@@ -3,6 +3,7 @@ package app.sucareto.hidora.core.profile
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import app.sucareto.hidora.core.ffs.FfsFunctions
 import app.sucareto.hidora.core.gadget.GadgetSpec
 import app.sucareto.hidora.core.hid.HidEndpoints
@@ -40,9 +41,14 @@ interface GadgetProfile {
     fun Settings() {}
 }
 
+val LocalDeviceReconnect = staticCompositionLocalOf<(() -> Unit)?> { null }
+
 interface ProfileSession {
     @Composable
     fun Content(onLeave: () -> Unit)
+
+    @Composable
+    fun Overlay() {}
 
     fun releaseInputs() {}
 

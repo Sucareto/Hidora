@@ -347,6 +347,22 @@ class DeviceViewModel(application: Application) : AndroidViewModel(application) 
         if (activeDevice?.profile == profile) onEntered()
     }
 
+    fun reconnect() = runExclusive {
+        val device = activeDevice ?: return@runExclusive
+        if (device.preview || device.spec.usesFfs) return@runExclusive
+        val name = device.profile.gadgetName
+        activeDevice = null
+        device.session.close()
+        val reconnected = gadgetClient.reconnect(name)
+        withContext(Dispatchers.IO) { device.io.closeAll() }
+        if (!reconnected.success) {
+            report(GadgetAction.RECONNECT, reconnected)
+        } else if (!openActiveDevice(device.profile, device.spec, reconnected)) {
+            _statusEvents.trySend(DeviceStatus.OpenError)
+        }
+        refreshGlobalState()
+    }
+
     private fun onStop(profile: GadgetProfile) = runExclusive {
         stop(profile)
         refreshGlobalState()
