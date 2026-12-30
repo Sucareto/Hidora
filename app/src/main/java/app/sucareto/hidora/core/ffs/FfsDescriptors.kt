@@ -20,7 +20,8 @@ object FfsDescriptors {
     private const val DT_SS_ENDPOINT_COMPANION = 0x30
     private const val XFER_INTERRUPT = 0x03
 
-    private const val OS_DESC_HEADER_LENGTH = 11
+    // dwLength excludes the leading interface byte in FunctionFS' usb_os_desc_header.
+    private const val OS_DESC_HEADER_LENGTH = 10
     private const val EXT_COMPAT_LENGTH = 24
     private const val OS_DESC_BCD_VERSION = 1
     private const val OS_DESC_EXT_COMPAT_INDEX = 4
@@ -64,7 +65,8 @@ object FfsDescriptors {
             body.write(0)
             for (entry in extCompat) {
                 body.write(entry.firstInterface)
-                body.write(0)
+                // bNumInterfaces = 1; older kernels check this byte (Reserved1) is 1.
+                body.write(1)
                 body.write(fixedAscii(entry.compatibleId, COMPATIBLE_ID_LENGTH))
                 body.write(ByteArray(COMPATIBLE_ID_LENGTH))
                 body.write(ByteArray(EXT_COMPAT_RESERVED_LENGTH))
